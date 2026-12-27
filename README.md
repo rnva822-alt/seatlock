@@ -10,7 +10,19 @@ SeatLock is a small ASP.NET Core booking API with a browser demo. It stores the 
 
 ## Run a race
 
-From the repository root, with the .NET 10 SDK installed, run the following commands.
+### Docker Compose
+
+From the repository root, start the demo with Docker Compose.
+
+```sh
+docker compose up --build -d
+```
+
+Open [http://127.0.0.1:5157](http://127.0.0.1:5157) and click **Run race**. The container runs as a non-root user and only publishes the port on loopback. Run `docker compose down` to stop it. The `bookings` volume keeps the SQLite database for the next run.
+
+### .NET 10 SDK
+
+To run directly on your machine, use the following commands from the repository root.
 
 ```sh
 dotnet restore --locked-mode

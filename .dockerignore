@@ -1,0 +1,10 @@
+**
+!Directory.Build.props
+!src/SeatLock/SeatLock.csproj
+!src/SeatLock/packages.lock.json
+!src/SeatLock/Program.cs
+!src/SeatLock/BookingStore.cs
+!src/SeatLock/wwwroot/index.html
+!src/SeatLock/wwwroot/app.js
+!src/SeatLock/wwwroot/seatlock.svg
+!src/SeatLock/wwwroot/styles.css
