@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101211">
+  <title>SeatLock · Last seat race</title>
+  <link rel="icon" href="seatlock.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <nav class="wrap">
+    <div class="brand"><img src="seatlock.svg" alt="" width="32" height="32">SeatLock</div>
+    <span class="stack">SQLite <span>/</span> WAL</span>
+    <button class="text-action" id="guide">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg>
+      API guide
+    </button>
+  </nav>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <div>
+      <h1>Last seat race</h1>
+      <p>Send multiple buyers after the same seat. See which request gets through.</p>
+    </div>
+    <div class="controls">
+      <label>
+        <select id="buyers" aria-label="Number of buyers">
+          <option value="5">5 buyers</option>
+          <option value="10">10 buyers</option>
+          <option value="20" selected>20 buyers</option>
+        </select>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </label>
+      <button id="run" class="primary">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l15-9z" fill="currentColor"/></svg>
+        <span>Run race</span>
+      </button>
+    </div>
+  </section>
+  <div class="workspace">
+    <section class="room" aria-label="Auditorium seating map">
+      <div class="row">
+        <h2>Auditorium 01</h2>
+        <span class="mono" id="occupancy">95 / 96 occupied</span>
+      </div>
+      <div class="screen" aria-hidden="true">
+        <svg viewBox="0 0 600 50" preserveAspectRatio="none"><path d="M0 42Q300 -20 600 42"/></svg>
+        SCREEN
+      </div>
+      <div id="seats" aria-hidden="true"></div>
+      <div class="legend"><span>Occupied</span><span id="legend-seat">D07 available</span></div>
+    </section>
+    <section class="summary" aria-label="Booking result">
+      <div class="row">
+        <h2>Booking result</h2>
+        <span id="state" class="mono">Ready</span>
+      </div>
+      <div class="ticket" id="ticket">
+        <div class="stub">
+          <div><small>SEAT</small><strong>D07</strong></div>
+          <div><small id="ticket-label">TICKET HOLDER</small><b id="holder">Unclaimed</b></div>
+        </div>
+        <div class="ticket-line">
+          <span id="receipt">Awaiting a booking</span>
+          <span class="barcode" aria-hidden="true"></span>
+        </div>
+      </div>
+      <dl>
+        <div><dt>Booked</dt><dd id="booked">0</dd></div>
+        <div><dt>Sold out</dt><dd id="declined">0</dd></div>
+        <div><dt>Errors</dt><dd id="errors">0</dd></div>
+      </dl>
+      <button id="replay" class="secondary" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>
+        Replay winner
+      </button>
+      <p id="notice" role="status">Replays use the original idempotency key.</p>
+    </section>
+  </div>
+  <section class="requests">
+    <div class="row">
+      <h2>Buyer requests <span id="completed" class="mono">0 of 20</span></h2>
+      <span class="hint">Select a response to inspect or retry it.</span>
+    </div>
+    <div id="ledger"></div>
+  </section>
+</main>
+<dialog id="modal" aria-labelledby="dialog-title">
+  <div class="row">
+    <h2 id="dialog-title"></h2>
+    <button class="close" aria-label="Close dialog" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+    </button>
+  </div>
+  <section id="api">
+    <p>Each race creates a new show with one sellable seat, D07.</p>
+    <pre>POST /api/shows</pre>
+    <p>Send one request per buyer. Give each a new key.</p>
+    <pre>POST /api/shows/{showId}/bookings
+Content-Type: application/json
+Idempotency-Key: order-001
+
+{"buyerId":"buyer-01"}</pre>
+    <p>A sale returns <code>201</code>. The other buyers receive <code>409 sold_out</code>.
+      Send the same key and buyer again to get the original response with
+      <code>Idempotency-Replayed: true</code>.</p>
+    <p>Changing the buyer while keeping the same key returns <code>409 key_reused</code>.</p>
+    <pre>GET /api/shows/{showId}</pre>
+    <p>Read the winner and the number of distinct attempts saved in SQLite.</p>
+  </section>
+  <section id="detail">
+    <p>Request</p><pre id="request"></pre>
+    <p>Latest response</p><pre id="response"></pre>
+    <p id="retry-note" role="status"></p>
+    <button id="retry" class="primary">Retry this request</button>
+  </section>
+</dialog>
+</body>
+</html>
