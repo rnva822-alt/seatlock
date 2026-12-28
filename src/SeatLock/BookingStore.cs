@@ -79,6 +79,25 @@ public sealed class BookingStore(string path)
             row.IsDBNull(2) ? null : row.GetString(2));
     }
 
+    // One read snapshot is sufficient here. A pending transaction may still
+    // commit after a miss, so a client must keep its original idempotency key.
+    public Receipt? Lookup(Guid showId, string key, string buyerId)
+    {
+        using var connection = Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT booking_id FROM receipts
+            WHERE show_id = $show AND key = $key AND buyer_id = $buyer
+            """;
+        command.Parameters.AddWithValue("$show", showId.ToString());
+        command.Parameters.AddWithValue("$key", key);
+        command.Parameters.AddWithValue("$buyer", buyerId);
+        using var row = command.ExecuteReader();
+        if (!row.Read())
+            return null;
+        return new(showId, Seat, buyerId, row.IsDBNull(0) ? null : row.GetGuid(0));
+    }
+
     public Attempt? Book(Guid showId, string key, string buyerId)
     {
         using var connection = Open();

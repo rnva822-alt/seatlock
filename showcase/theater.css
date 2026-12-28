@@ -1,0 +1,163 @@
+:root {
+  --night: #1a1519;
+  --paper: #fff1d6;
+  --text: #331b1c;
+  --gold: #ffc361;
+  --red: #a82337;
+  --faint: #c6b5b5;
+  --line: #49393e;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  background: var(--night);
+  color: var(--paper);
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+* {box-sizing: border-box}
+[hidden] {display: none !important}
+body {margin: auto; padding: 0 0 24px; width: min(1100px, 90vw)}
+button, input {font: inherit; color: inherit; cursor: pointer}
+button {border: none; padding: 0; background: none}
+button:disabled {cursor: default}
+button:focus-visible, input:focus-visible, pre:focus-visible {outline: 3px solid var(--gold); outline-offset: 4px}
+.ticket :focus-visible {outline-color: #632186}
+h1, h2, p, pre {margin: 0}
+header, .brand, .intro, .heading, .legend, .timeline, .stub-label, .status-line, .endpoint, #modes, .play {display: flex; align-items: center}
+header, .intro, .heading, .stub-label {justify-content: space-between}
+header {height: 77px; border-bottom: 1px solid var(--line)}
+.brand {gap: 10px; font-weight: 740; font-size: 25px; letter-spacing: -1px}
+.brand svg, h1 em {color: var(--gold)}
+.eyebrow, .stub-label, .seat-label {text-transform: uppercase; font: 600 12px/1.3 var(--mono); letter-spacing: .12em}
+.record {color: var(--faint)}
+.record::before {content: ""; display: inline-block; background: #f46c6f; border-radius: 50%; width: 8px; height: 8px; margin-right: 10px}
+.intro {gap: 18px; margin: 34px 0 30px}
+h1 {font: 400 clamp(44px, 6.1vw, 79px)/1.07 Georgia, "Times New Roman", serif; letter-spacing: -.055em}
+h1 em {white-space: nowrap}
+.play {gap: 10px; justify-content: center; background: var(--gold); min-height: 47px; min-width: 163px; color: var(--text); font-weight: 680; border-radius: 7px; transition: transform .16s, background .16s}
+.play:hover {background: #ffce80; transform: translateY(-2px)}
+.ticket {display: grid; grid-template-columns: minmax(0, 1fr) 26%; color: var(--text); border-radius: 14px; background: var(--paper); overflow: hidden}
+.audience {padding: 27px clamp(25px,3vw,40px) 22px; min-width: 0}
+.heading {gap: 12px; flex-wrap: wrap}
+h2 {font-size: 21px; font-weight: 660; line-height: 1.2; letter-spacing: -.6px}
+.legend {gap: 17px; font-size: 13px; font-weight: 540}
+.legend span::before {content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; background: var(--red)}
+.legend .win::before {background: #ed9e20; border: 1px solid #713a0b; width: 9px; height: 9px}
+#buyers {display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); column-gap: clamp(6px, .8vw, 15px); row-gap: 16px; margin: 29px auto}
+.buyer {position: relative; display: grid; place-items: center; min-width: 0; border-radius: 9px; transition: transform .16s}
+.buyer svg {width: 100%; display: block; max-width: 61px; height: auto; color: var(--red)}
+.buyer .number {position: absolute; font: 650 clamp(11px,1.2vw,15px)/1 var(--mono); top: 43%; transform: translateY(-50%); color: #fff6e9}
+.buyer .cushion {fill: currentColor}
+.buyer .side {fill: #400615; fill-opacity: .23}
+.buyer .glint {stroke: white; stroke-opacity: .33; fill: none}
+.buyer[data-state="winner"] svg {color: #f7ae31}
+.buyer[data-state="winner"] .number {color: var(--text)}
+.buyer[data-state="waiting"] svg {color: #dfd1b9}
+.buyer[data-state="waiting"] .number {color: #5f5149}
+.buyer[aria-pressed="true"]::before {content: ""; position: absolute; inset: -4px; border: 2px solid var(--text); border-radius: 12px}
+.buyer:hover {transform: translateY(-3px)}
+.buyer.arrived {animation: arrive .23s ease-out}
+@keyframes arrive {from {transform: translateY(-6px)} to {transform: translateY(0)}}
+.timeline {gap: 17px; font: 600 13px/1.4 var(--mono)}
+#progress {min-width: 7ch; white-space: pre}
+#seek {margin: 0; accent-color: var(--red); min-width: 0; flex: 1; height: 24px}
+#finish {font: 600 13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; color: #762032; text-decoration: underline; text-underline-offset: 3px; padding: 5px 0}
+#finish:disabled {color: #675449; text-decoration: none}
+.note {margin-top: 10px; font-size: 12px; color: #6f584d}
+.stub {position: relative; background: var(--gold); padding: 28px clamp(20px,2.1vw,32px) 24px; display: flex; align-items: center; flex-direction: column; justify-content: center; border-left: 2px dashed #9a643c; min-width: 0}
+.stub::before,.stub::after {position: absolute; content: ""; width: 32px; height: 32px; border-radius: 50%; left: -17px; background: var(--night)}
+.stub::before {top: -16px}
+.stub::after {bottom: -16px}
+.stub-label {width: 100%; margin-bottom: auto; border-bottom: 1px solid #9e6729; padding-bottom: 11px; gap: 4px}
+.seat-label {margin-top: 15px}
+#seat {font: 800 clamp(62px,7.3vw,98px)/1.01 Arial, sans-serif; letter-spacing: -.075em; margin-left: -.04em}
+#holder {font: 600 16px/1.4 var(--mono); text-decoration: underline; text-underline-offset: 4px; margin: 6px 0 22px}
+#holder:disabled {text-decoration: none}
+.barcode {margin-top: auto; width: 100%; height: 33px; background: repeating-linear-gradient(to right, var(--text) 0 2px, transparent 2px 4px, var(--text) 4px 5px, transparent 5px 8px, var(--text) 8px 12px, transparent 12px 14px, var(--text) 14px 17px, transparent 17px 21px, var(--text) 21px 22px, transparent 22px 24px)}
+#serial {font: 11px/1.5 var(--mono); letter-spacing: .13em; margin-top: 6px; text-transform: uppercase; text-align: center}
+.inspector {margin-top: 25px}
+#modes {gap: 30px; border-bottom: 1px solid var(--line)}
+#modes button {padding: 14px 0; color: var(--faint); font-size: 15px; font-weight: 550; border-bottom: 3px solid transparent; margin-bottom: -1px}
+#modes button:hover:not(:disabled) {color: white}
+#modes button[aria-pressed="true"] {border-color: var(--gold); color: var(--gold)}
+#modes button:disabled {opacity: .55}
+.inspect-body {display: grid; grid-template-columns: 36% minmax(0, 1fr); gap: 5%; padding: 26px 0}
+.status-line {gap: 12px; font: 13px/1.4 var(--mono); color: var(--faint)}
+#http {font-weight: 650; color: #9bdcbc}
+#http[data-state="rejected"] {color: #ff9e94}
+#http[data-state="pending"] {color: var(--gold)}
+#title {margin: 11px 0 9px; font: 400 clamp(25px,2.4vw,33px)/1.2 Georgia,serif; letter-spacing: -.035em}
+#explain {color: var(--faint); max-width: 44ch; font-size: 15px}
+.match {font-size: 14px; margin-top: 10px; color: #9bdcbc}
+.receipt {border-left: 1px solid var(--line); padding-left: 7%; min-width: 0}
+.endpoint, pre, #replay-header, code {font: 13px/1.54 var(--mono); overflow-wrap: anywhere; white-space: pre-wrap}
+.endpoint {align-items: baseline; gap: 8px; color: var(--faint); margin-bottom: 10px}
+.endpoint strong {color: var(--gold); flex-shrink: 0; white-space: nowrap}
+pre {color: #f1e2d5}
+#replay-header {color: #9bdcbc; margin-bottom: 8px}
+footer {border-top: 1px solid var(--line); padding-top: 16px; font-size: 13px; color: var(--faint)}
+@media (max-width: 940px) {
+  body {width: 93vw}
+  .ticket {grid-template-columns: minmax(0,1fr) 25%}
+  .audience {padding: 22px}
+  .stub {padding-inline: 17px}
+  .stub-label {font-size: 11px}
+  #buyers {gap: 12px 8px}
+  .buyer[aria-pressed="true"]::before {inset: -3px}
+  .inspect-body {grid-template-columns: 34% minmax(0,1fr)}
+}
+@media (max-width: 740px) {
+  body {width: calc(100% - 36px)}
+  header {height: 62px}
+  .brand {font-size: 22px}
+  .eyebrow {font-size: 10px; letter-spacing: .07em}
+  .intro {margin: 22px 0; gap: 12px}
+  h1 {font-size: clamp(34px,7.5vw,52px)}
+  .play {min-width: 123px; font-size: 14px; gap: 5px; min-height: 43px}
+  .ticket {grid-template-columns: 1fr}
+  .stub {display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; text-align: center; padding: 17px 21px; border: none; border-top: 2px dashed #9a643c; gap: 2px 8px}
+  .stub::before,.stub::after {top: -13px; width: 24px; height: 24px}
+  .stub::before {left: -12px}
+  .stub::after {left: auto; right: -12px}
+  .seat-label {grid-column: 1; grid-row: 1; margin: 0; font-size: 10px}
+  #seat {grid-column: 1; grid-row: 2; font-size: 40px}
+  #serial {grid-column: 3; grid-row: 2; font-size: 9px; letter-spacing: 0; margin: auto; overflow-wrap: anywhere}
+  .stub-label {grid-column: 2; grid-row: 1; border: none; justify-content: center; margin: 0; padding: 0}
+  .stub-label span+span {display: none}
+  #holder {grid-column: 2; grid-row: 2; font-size: 14px; margin: 0 auto}
+  .barcode {grid-column: 3; grid-row: 1 / span 2; align-self: start; margin: 0; height: 26px}
+  #serial {align-self: end; margin-bottom: 0}
+  .inspect-body {grid-template-columns: minmax(0,1fr); gap: 19px; padding: 21px 0}
+  .receipt {border: none; padding: 0}
+  .inspector {margin-top: 10px}
+  #modes {gap: 12px; justify-content: space-between}
+  #modes button {font-size: 13px}
+  #explain {max-width: none}
+}
+@media (max-width: 565px) {
+  #buyers {grid-template-columns:repeat(5,minmax(0,1fr)); gap: 9px 12px; margin: 18px 0}
+  .buyer svg {max-width: 48px}
+  .buyer .number {font-size: 13px}
+  .audience {padding: 19px 18px 15px}
+  .legend {gap: 10px; font-size: 12px}
+  .heading h2 {font-size: 17px}
+  .note {margin-top: 5px}
+  .endpoint,pre,#replay-header,code {font-size: 12px}
+}
+@media (max-width: 375px) {
+  body {width: calc(100% - 26px)}
+  .play {min-width: 112px; font-size: 13px}
+  h1 {font-size: 29px}
+  .brand {font-size: 20px; gap: 5px}
+  .record {font-size: 9px}
+  .stub {padding-inline: 14px}
+  #seat {font-size: 33px}
+  #holder {font-size: 12px}
+  #modes {gap: 6px}
+  #modes button {font-size: 12px}
+  .heading {gap: 6px}
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::after, *::before {animation: none !important; transition: none !important}
+}
+footer a {float: right; margin-left: 18px; color: var(--gold); text-decoration: underline; text-underline-offset: 3px}
+@media (max-width: 740px) {
+  footer a {float: none; display: block; margin: 0 0 10px}
+}

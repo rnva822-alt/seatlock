@@ -51,18 +51,42 @@ namespace SeatLock
                 db.FindShow(showId) is { } show ? Results.Ok(show) : MissingShow());
 
             shows.MapPost("/{showId:guid}/bookings", Book);
+            shows.MapPost("/{showId:guid}/bookings/lookup", Lookup);
             return app;
+        }
+
+        private static IResult? Validate(string key, string? buyerId)
+        {
+            if (!ValidToken(key, 8, 100))
+                return Results.BadRequest(new { error = "invalid_idempotency_key" });
+            if (buyerId is null || !ValidToken(buyerId, 1, 48))
+                return Results.BadRequest(new { error = "invalid_buyer_id" });
+
+            return null;
+        }
+
+        private static IResult Lookup(
+            Guid showId, BookingRequest request, HttpContext context, BookingStore db)
+        {
+            var key = context.Request.Headers["Idempotency-Key"].ToString();
+            if (Validate(key, request.BuyerId) is { } error)
+                return error;
+
+            // Keep the order key and buyer label out of URLs and access logs.
+            var receipt = db.Lookup(showId, key, request.BuyerId!);
+            return receipt is null
+                ? Results.NotFound(new { error = "receipt_not_found" })
+                : Results.Ok(receipt);
         }
 
         private static IResult Book(
             Guid showId, BookingRequest request, HttpContext context, BookingStore db)
         {
             var key = context.Request.Headers["Idempotency-Key"].ToString();
-            if (!ValidToken(key, 8, 100))
-                return Results.BadRequest(new { error = "invalid_idempotency_key" });
-            if (request.BuyerId is not { } buyerId || !ValidToken(buyerId, 1, 48))
-                return Results.BadRequest(new { error = "invalid_buyer_id" });
+            if (Validate(key, request.BuyerId) is { } error)
+                return error;
 
+            var buyerId = request.BuyerId!;
             var attempt = db.Book(showId, key, buyerId);
             if (attempt is null)
                 return MissingShow();

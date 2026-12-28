@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>SeatLock · Last seat at the box office</title>
+  <link rel="stylesheet" href="theater.css">
+  <script src="race.js" defer></script>
+  <script src="replay.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="37" height="35" viewBox="0 0 38 36" aria-hidden="true">
+        <g transform="rotate(-14 19 18)" fill="currentColor">
+          <path d="M3 7H35V13.5a4.5 4.5 0 0 0 0 9V29H3V22.5a4.5 4.5 0 0 0 0-9Z"/>
+          <path d="M24 7V29" stroke="#1a1418" stroke-width="1.7" stroke-dasharray="3 2.5"/>
+          <path d="m15 12 1.6 3.8 4.2.4-3.2 2.7.9 4.1-3.5-2.1-3.5 2.1.9-4.1-3.2-2.7 4.2-.4Z" fill="#1a1418"/>
+        </g>
+      </svg>
+      SeatLock
+    </div>
+    <span class="eyebrow record">Recorded API run</span>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>Twenty buyers. <em>One seat.</em></h1>
+      <button id="play" class="play">
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path id="play-icon" d="M4 2L18 10L4 18Z"/>
+        </svg>
+        <span>Replay race</span>
+      </button>
+    </div>
+
+    <section class="ticket" aria-label="Booking results">
+      <div class="audience">
+        <div class="heading">
+          <h2>Buyer responses</h2>
+          <div class="legend" aria-live="polite">
+            <span class="win" id="booked">Booked</span>
+            <span class="loss" id="declined">Sold out</span>
+          </div>
+        </div>
+        <div id="buyers" role="group" aria-label="Inspect each buyer's response"></div>
+        <div class="timeline">
+          <output id="progress" for="seek">20 / 20</output>
+          <input id="seek" type="range" min="0" max="20" value="20" aria-label="Number of responses to show">
+          <button type="button" id="finish">Show all</button>
+        </div>
+        <p class="note">Each number is a buyer. Playback sorts by response duration, with time stretched for viewing.</p>
+      </div>
+      <aside class="stub" aria-label="Winning ticket">
+        <div class="stub-label"><span id="admit">Admit one</span><span aria-hidden="true">✦ ✦ ✦</span></div>
+        <div class="seat-label">Seat</div>
+        <div id="seat"></div>
+        <button id="holder" aria-label="Inspect the winning receipt"></button>
+        <div class="barcode" aria-hidden="true"></div>
+        <div id="serial"></div>
+      </aside>
+    </section>
+
+    <section class="inspector" aria-label="HTTP response inspector">
+      <nav aria-label="Recorded requests" id="modes">
+        <button data-mode="booking" aria-pressed="true">Booking</button>
+        <button data-mode="lookup" aria-pressed="false">Look up</button>
+        <button data-mode="retry" aria-pressed="false">Retry winner</button>
+        <button data-mode="mismatch" aria-pressed="false">Reuse key</button>
+      </nav>
+      <div class="inspect-body">
+        <div class="explanation" aria-live="polite">
+          <div class="status-line">
+            <strong id="http"></strong>
+            <span id="duration"></span>
+          </div>
+          <h2 id="title"></h2>
+          <p id="explain"></p>
+          <p class="match" id="match" hidden></p>
+        </div>
+        <div class="receipt">
+          <div class="endpoint">
+            <strong id="method"></strong>
+            <code id="url"></code>
+          </div>
+          <div id="replay-header" hidden>Idempotency-Replayed: true</div>
+          <pre id="body" tabindex="0" aria-label="Recorded JSON body"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><a href="https://github.com/rnva822-alt/seatlock">View source on GitHub ↗</a>Recorded from SeatLock’s booking API. This page reads local responses and sends no requests to the API.</footer>
+</body>
+</html>

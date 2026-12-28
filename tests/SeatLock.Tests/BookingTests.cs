@@ -100,6 +100,26 @@ public sealed class BookingTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Lookup_never_places_an_order_or_exposes_another_buyers_receipt()
+    {
+        var id = await CreateShow();
+        var miss = await Lookup(id, "original-A", "alex");
+        Assert.Equal(HttpStatusCode.NotFound, miss.Status);
+        Assert.Equal(0, (await clients[0].GetFromJsonAsync<Show>($"/api/shows/{id}"))!.Attempts);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Lookup(id, "bad", "alex")).Status);
+
+        var win = await Book(id, "original-A", "alex");
+        var loss = await Book(id, "original-B", "bryn");
+        Assert.Equal(miss, await Lookup(id, "original-A", "bryn"));
+        Assert.Equal(miss, await Lookup(await CreateShow(), "original-A", "alex"));
+        await StopHosts();
+        await StartHost();
+        Assert.Equal(new Reply(HttpStatusCode.OK, win.Body, null), await Lookup(id, "original-A", "alex"));
+        Assert.Equal(new Reply(HttpStatusCode.OK, loss.Body, null), await Lookup(id, "original-B", "bryn"));
+        Assert.Equal(2, (await clients[0].GetFromJsonAsync<Show>($"/api/shows/{id}"))!.Attempts);
+    }
+
+    [Fact]
     public async Task A_key_cannot_be_reassigned_but_can_be_reused_on_another_show()
     {
         var id = await CreateShow();
@@ -152,9 +172,15 @@ public sealed class BookingTests : IAsyncLifetime
 
     private sealed record Reply(HttpStatusCode Status, string Body, string? Replayed);
 
-    private async Task<Reply> Book(Guid show, string? key, string? buyer, int host = 0)
+    private Task<Reply> Lookup(Guid show, string key, string buyer) =>
+        Send(show, key, buyer, 0, "/lookup");
+
+    private Task<Reply> Book(Guid show, string? key, string? buyer, int host = 0) =>
+        Send(show, key, buyer, host, "");
+
+    private async Task<Reply> Send(Guid show, string? key, string? buyer, int host, string suffix)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/shows/{show}/bookings");
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/shows/{show}/bookings{suffix}");
         if (key is not null)
             request.Headers.Add("Idempotency-Key", key);
         request.Content = JsonContent.Create(new { buyerId = buyer });

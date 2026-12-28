@@ -4,9 +4,13 @@ Twenty buyers click **Book** for the last seat. One gets a ticket. What should h
 
 SeatLock is a small ASP.NET Core booking API with a browser demo. It stores the outcome of each request in SQLite. A retry can recover the original ticket, including its booking ID, even after the server restarts.
 
+**[Inspect a recorded race](https://rnva822-alt.github.io/seatlock/)** · [Run it locally](#run-a-race) · [Read the transaction](src/SeatLock/BookingStore.cs)
+
 ![A completed race for seat D07 with one booking, nineteen declined buyers and a replay matching the original response](docs/race.webp)
 
 [Still image of the completed race](docs/race.png)
+
+The interactive replay follows 20 real HTTP responses from a local run with fictitious buyers. Select a buyer to see their receipt. Compare the winner’s booking ID with the lookup and retry responses. The timings measure client round trips, so they cannot establish database commit order. The animation above shows a separate run.
 
 ## Run a race
 
@@ -62,6 +66,21 @@ curl -fsS "$base/$show" | jq
 
 Expect a replayed `201` for Alex, a `409 sold_out` for Sam's own order, then a `409 key_reused` when Sam tries Alex's key. The final read shows Alex's booking and **two** distinct attempts.
 
+## Check a receipt without making a purchase
+
+If a client wants to check an order before deciding whether to retry, call `/bookings/lookup` with the same key and buyer. Using POST keeps both values out of the URL. The handler performs a single read and never inserts a receipt.
+
+```sh
+curl -si "$base/$show/bookings/lookup" \
+  -H 'Content-Type: application/json' \
+  -H 'Idempotency-Key: order-001' \
+  -d '{"buyerId":"alex"}'
+```
+
+A committed decision returns HTTP 200. Check the body for `booked` or `sold_out`. The original booking ID survives a restart. A missing receipt, a different buyer or an unknown show returns the same `404 receipt_not_found`. An in-flight write may still commit after that read. To retry an order, keep its original key.
+
+To record your own race, run the local server, then use `node docs/record.mjs http://127.0.0.1:5157` from the repository root with Node 22+. This creates a new demo show and replaces `showcase/race.js`. Open `showcase/index.html` to inspect the result.
+
 ## API contract
 
 | Method | Route | Result |
@@ -69,6 +88,7 @@ Expect a replayed `201` for Alex, a `409 sold_out` for Sam's own order, then a `
 | POST | `/api/shows` | Creates a show and returns `201` with its ID and seat. |
 | GET | `/api/shows/{showId}` | Returns the winner and the count of distinct attempts. |
 | POST | `/api/shows/{showId}/bookings` | Accepts a JSON body with `buyerId` and an `Idempotency-Key` header. |
+| POST | `/api/shows/{showId}/bookings/lookup` | Reads a matching receipt using the same body and header. |
 
 Keys are scoped to a show. Keys and buyer IDs are case-sensitive and accept ASCII letters, digits, hyphens, underscores and periods. Keys must be 8–100 characters long and buyer IDs 1–48.
 
